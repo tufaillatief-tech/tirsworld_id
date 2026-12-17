@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TIRSWORLD_ID — Manajemen Reseller</title>
+<style>
+:root{--navy:#172c46;--blue:#2867b2;--bg:#f3f6fa;--ink:#172334;--muted:#718096;--line:#e5eaf0;--green:#12845b;--red:#c24141}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:11px 15px;background:var(--blue);color:#fff;font-weight:650}button.secondary{background:#edf2f7;color:#26384d}button.danger{background:#fff0f0;color:#b42323}button.small{padding:7px 10px;font-size:13px}
+.hidden{display:none!important}.muted{color:var(--muted)}.tiny{font-size:12px;color:var(--muted)}
+.auth{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(145deg,#142943,#2e5279)}
+.auth-card{width:min(420px,100%);background:white;border-radius:22px;padding:30px;box-shadow:0 24px 70px #06142655}
+.logo{width:48px;height:48px;border-radius:14px;background:#e8f1fc;display:grid;place-items:center;font-size:24px;margin-bottom:18px}
+h1{font-size:25px;margin:0 0 7px}h2{font-size:19px;margin:0 0 15px}h3{font-size:15px;margin:0 0 12px}
+input,select{width:100%;padding:11px 12px;border:1px solid #d8e0e9;border-radius:10px;background:#fff;color:var(--ink);outline:none}
+input:focus,select:focus{border-color:#4d87c9;box-shadow:0 0 0 3px #2867b21a}
+label{display:block;font-size:13px;font-weight:650;margin:12px 0 6px}.auth button{width:100%;margin-top:15px}
+#app{min-height:100vh}.top{background:var(--navy);color:white;padding:18px max(18px,calc((100vw - 1120px)/2));display:flex;align-items:center;justify-content:space-between;gap:15px}
+.brand{font-weight:800;letter-spacing:.4px}.brand small{display:block;color:#c5d3e2;font-weight:400;font-size:12px;margin-top:3px}
+.wrap{max-width:1120px;margin:auto;padding:22px 18px 50px}.tabs{display:flex;gap:8px;overflow:auto;padding-bottom:14px}.tabs button{white-space:nowrap;background:white;color:#42536a;border:1px solid var(--line)}.tabs button.active{background:var(--blue);color:white;border-color:var(--blue)}
+.pagehead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:8px 0 18px}.pagehead p{margin:5px 0 0;color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}.card{background:white;border:1px solid var(--line);border-radius:15px;padding:17px;min-width:0}.stat small{color:var(--muted);font-size:12px}.stat strong{display:block;font-size:23px;margin-top:8px;overflow-wrap:anywhere}.green{color:var(--green)}.blue{color:var(--blue)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}.split{display:flex;justify-content:space-between;gap:12px;align-items:center}
+form .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);vertical-align:middle}th{color:var(--muted);font-weight:650;background:#fafbfd}td.num,th.num{text-align:right}.table-wrap{overflow:auto}
+.pill{display:inline-block;border-radius:99px;padding:4px 9px;background:#edf3fb;color:#315f94;font-size:11px;font-weight:700}.pill.cod{background:#e9f7ef;color:#14764f}.pill.done{background:#e9f7ef;color:#14764f}.pill.pending{background:#fff5df;color:#946200}
+.empty{text-align:center;color:var(--muted);padding:28px 10px;font-size:13px}.notice{padding:11px 13px;background:#fff8e8;color:#805d16;border-radius:10px;font-size:12px;margin-top:15px;line-height:1.5}
+@media(max-width:720px){.grid{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.top{padding:15px 18px}.wrap{padding:16px 13px 35px}.pagehead{align-items:flex-start}.pagehead h2{margin-bottom:0}table{min-width:600px}}
+@media(max-width:390px){.grid{gap:8px}.card{padding:13px}.stat strong{font-size:19px}}
+</style>
+</head>
+<body>
+<section id="auth" class="auth">
+ <div class="auth-card">
+  <div class="logo">🛍️</div>
+  <h1 id="authTitle">Selamat datang</h1>
+  <p id="authDesc" class="muted">Masuk dengan akun admin TIRSWORLD_ID.</p>
+  <form id="authForm">
+   <label for="email">Email admin</label><input id="email" type="email" autocomplete="username" placeholder="email@contoh.com" required>
+   <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password akun" required minlength="6">
+   <button id="authButton" type="submit">Masuk</button>
+  </form>
+  <p id="authError" class="tiny" style="color:#b42323;margin-top:12px"></p>
+  <p class="tiny" style="margin-top:18px">Akses pribadi • TIRSWORLD_ID</p>
+ </div>
+</section>
+<div id="app" class="hidden">
+ <header class="top"><div class="brand">🛍️ TIRSWORLD_ID<small>Manajemen stok, penjualan & rekap bulanan</small></div><div style="display:flex;gap:8px"><button class="small secondary" id="changePassBtn">Ganti password</button><button class="small secondary" id="logoutBtn">Keluar</button></div></header>
+ <main class="wrap">
+  <nav class="tabs" id="tabs">
+   <button data-page="dashboard" class="active">Dashboard</button><button data-page="products">Data Produk</button><button data-page="restock">Barang Masuk</button><button data-page="sale">Penjualan</button><button data-page="history">Riwayat</button><button data-page="monthly">Rekap Bulanan</button>
+  </nav>
+  <section id="dashboardPage">
+   <div class="pagehead"><div><h2>Dashboard</h2><p>Ringkasan aktivitas tokomu.</p></div></div>
+   <div class="grid">
+    <div class="card stat"><small>Total produk</small><strong id="statProducts">0</strong></div>
+    <div class="card stat"><small>Stok tersedia</small><strong id="statStock">0 pcs</strong></div>
+    <div class="card stat"><small>Barang masuk</small><strong id="statIn">0 pcs</strong></div>
+    <div class="card stat"><small>Barang terjual</small><strong id="statSold">0 pcs</strong></div>
+   </div>
+   <div class="two">
+    <div class="card"><h3>Metode penjualan</h3><div class="split" style="margin:18px 0"><span>🛒 Shopee</span><b id="shopeeQty">0 pcs</b></div><div class="split"><span>🚚 COD</span><b id="codQty">0 pcs</b></div></div>
+    <div class="card"><h3>Ringkasan penjualan</h3><div class="split" style="margin:12px 0"><span class="muted">Total omzet</span><b id="totalOmzet">Rp0</b></div><div class="split" style="margin:12px 0"><span class="muted">Total modal barang terjual</span><b id="totalCapital">Rp0</b></div><div class="split" style="border-top:1px solid var(--line);padding-top:13px;margin-top:14px"><b>Keuntungan</b><b id="totalProfit" class="green">Rp0</b></div></div>
+   </div>
+   <div class="card" style="margin-top:14px"><div class="split"><h3 style="margin:0">Penjualan terbaru</h3><button class="small secondary" data-go="history">Lihat semua</button></div><div id="recentSales"></div></div>
+  </section>
+  <section id="productsPage" class="hidden">
+   <div class="pagehead"><div><h2>Data Produk</h2><p>Daftarkan produk dan harga modal serta harga jual.</p></div></div>
+   <div class="card"><h3>Tambah produk</h3><form id="productForm"><label>Nama produk</label><input id="pName" placeholder="Contoh: Kaos hitam" required><div class="row"><div><label>Harga modal / pcs (Rp)</label><input id="pCost" type="number" min="0" placeholder="50000" required></div><div><label>Harga jual / pcs (Rp)</label><input id="pPrice" type="number" min="0" placeholder="75000" required></div></div><div class="actions"><button type="submit">Simpan produk</button></div></form></div>
+   <div class="card" style="margin-top:14px"><h3>Daftar produk</h3><div id="productTable"></div></div>
+  </section>
+  <section id="restockPage" class="hidden">
+   <div class="pagehead"><div><h2>Barang Masuk</h2><p>Catat kulakan atau restock. Stok akan bertambah otomatis.</p></div></div>
+   <div class="card"><form id="restockForm"><label>Pilih produk</label><select id="restockProduct" required></select><label>Jumlah barang masuk (pcs)</label><input id="restockQty" type="number" min="1" step="1" placeholder="Contoh: 5" required><label for="restockDate">Tanggal barang masuk</label><input id="restockDate" type="date" required><div class="actions"><button type="submit">Catat barang masuk</button></div></form></div>
+   <div class="card" style="margin-top:14px"><h3>Riwayat barang masuk</h3><div id="restockTable"></div></div>
+  </section>
+  <section id="salePage" class="hidden">
+   <div class="pagehead"><div><h2>Catat Penjualan</h2><p>Pilih produk, jumlah, dan metode penjualan.</p></div></div>
+   <div class="card"><form id="saleForm"><label>Pilih produk</label><select id="saleProduct" required></select><div class="row"><div><label>Jumlah terjual (pcs)</label><input id="saleQty" type="number" min="1" step="1" value="1" required></div><div><label>Metode penjualan</label><select id="saleChannel"><option>Shopee</option><option>COD</option></select></div></div><div class="row"><div><label>Harga modal / pcs (Rp)</label><input id="saleCost" type="number" min="0" required></div><div><label>Harga jual / pcs (Rp)</label><input id="salePrice" type="number" min="0" required></div></div><label>Tanggal penjualan</label><input id="saleDate" type="date" required><div class="card" style="background:#f6f9fc;margin-top:14px;padding:13px"><div class="split"><span class="muted">Total penjualan</span><b id="saleTotal">Rp0</b></div><div class="split" style="margin-top:8px"><span class="muted">Keuntungan</span><b id="saleProfit" class="green">Rp0</b></div></div><div class="actions"><button type="submit">Simpan penjualan</button></div></form></div>
+  </section>
+  <section id="monthlyPage" class="hidden">
+   <div class="pagehead"><div><h2>Rekap Penjualan Bulanan</h2><p>Pilih bulan untuk melihat ringkasan penjualan, omzet, modal, dan keuntungan.</p></div></div>
+   <div class="card"><label for="monthFilter">Pilih bulan</label><input id="monthFilter" type="month"><div class="grid" style="margin-top:14px">
+    <div class="card stat"><small>Barang terjual</small><strong id="monthSold">0 pcs</strong></div>
+    <div class="card stat"><small>Total omzet</small><strong id="monthOmzet">Rp0</strong></div>
+    <div class="card stat"><small>Total modal</small><strong id="monthCapital">Rp0</strong></div>
+    <div class="card stat"><small>Keuntungan</small><strong id="monthProfit" class="green">Rp0</strong></div>
+   </div></div>
+   <div class="two" style="margin-top:14px">
+    <div class="card"><h3>Penjualan berdasarkan metode</h3><div class="split" style="margin:14px 0"><span>🛒 Shopee</span><b id="monthShopee">0 pcs · Rp0</b></div><div class="split"><span>🚚 COD</span><b id="monthCod">0 pcs · Rp0</b></div></div>
+    <div class="card"><h3>Produk terjual bulan ini</h3><div id="monthProducts"></div></div>
+   </div>
+   <div class="card" style="margin-top:14px"><div class="split"><h3 style="margin:0">Rincian transaksi</h3><button class="small secondary" id="exportMonthBtn">Ekspor bulan ini</button></div><div id="monthTable" style="margin-top:12px"></div></div>
+  </section>
+  <section id="historyPage" class="hidden">
+   <div class="pagehead"><div><h2>Riwayat Penjualan</h2><p>Rincian transaksi, omzet, dan keuntungan.</p></div><button class="small secondary" id="exportBtn">Ekspor CSV</button></div>
+   <div class="card"><div class="row"><div><label>Filter metode</label><select id="filterChannel"><option value="">Semua metode</option><option>Shopee</option><option>COD</option></select></div><div><label>Filter tanggal</label><input id="filterDate" type="date"></div></div><div id="historyTable" style="margin-top:15px"></div></div>
+  </section>
+  <div class="notice">Data TIRSWORLD_ID tersimpan di database online Supabase dan mengikuti akun admin yang sedang masuk. Gunakan tombol Keluar jika memakai perangkat bersama.</div>
+ </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL='https://ybimcxdxqsliateyzjpk.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_YRVOsZZ_HlCEMEMI_RxuuQ_kRYKfWsv';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const $=id=>document.getElementById(id);
+const rupiah=n=>'Rp'+Number(n||0).toLocaleString('id-ID');
+const today=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+let products=[],sales=[],restocks=[],currentUser=null;
+let busy=false;
+function msg(t){$('authError').textContent=t}
+function authCheck(){ $('authTitle').textContent='Login admin';$('authDesc').textContent='Masuk menggunakan email dan password akun TIRSWORLD_ID.';$('auth').classList.remove('hidden');$('app').classList.add('hidden');msg(''); }
+$('authForm').addEventListener('submit',async e=>{e.preventDefault();if(busy)return;busy=true;$('authButton').disabled=true;msg('Sedang masuk...');try{const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;currentUser=data.user;await loadData();openApp()}catch(err){msg('Gagal masuk: '+(err.message||'Periksa email dan password.'))}finally{busy=false;$('authButton').disabled=false}});
+async function openApp(){$('auth').classList.add('hidden');$('app').classList.remove('hidden');await renderAll()}
+$('logoutBtn').onclick=async()=>{await db.auth.signOut();currentUser=null;products=[];sales=[];restocks=[];authCheck()};
+$('changePassBtn').onclick=async()=>{const n=prompt('Masukkan password baru (minimal 6 karakter):');if(!n||n.length<6){alert('Password minimal 6 karakter.');return}const c=prompt('Ulangi password baru:');if(n!==c){alert('Konfirmasi password tidak sama.');return}const {error}=await db.auth.updateUser({password:n});if(error)alert('Gagal mengganti password: '+error.message);else alert('Password berhasil diperbarui.')};
+async function loadData(){
+ const uid=currentUser.id;
+ const [p,r,s]=await Promise.all([
+  db.from('products').select('*').eq('user_id',uid).order('created_at',{ascending:true}),
+  db.from('stock_entries').select('*').eq('user_id',uid).order('entry_date',{ascending:false}),
+  db.from('sales').select('*').eq('user_id',uid).order('sale_date',{ascending:false})
+ ]);
+ for(const x of [p,r,s])if(x.error)throw x.error;
+ products=(p.data||[]).map(x=>({id:x.id,name:x.name,cost:Number(x.modal_price),price:Number(x.sale_price)}));
+ restocks=(r.data||[]).map(x=>({id:x.id,productId:x.product_id,qty:Number(x.quantity),date:x.entry_date,cost:Number(x.unit_cost)}));
+ sales=(s.data||[]).map(x=>{const pr=products.find(p=>p.id===x.product_id);return{id:x.id,productId:x.product_id,name:pr?.name||'Produk dihapus',qty:Number(x.quantity),channel:x.channel,cost:Number(x.unit_cost),price:Number(x.unit_price),date:x.sale_date}});
+}
+function stockOf(id){return restocks.filter(x=>x.productId===id).reduce((a,x)=>a+x.qty,0)-sales.filter(x=>x.productId===id).reduce((a,x)=>a+x.qty,0)}
+function go(page){document.querySelectorAll('main section[id$="Page"]').forEach(s=>s.classList.add('hidden'));$(page+'Page').classList.remove('hidden');document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));if(page==='history')renderHistory();if(page==='monthly')renderMonthly()}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(b)go(b.dataset.page)});document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
+$('productForm').onsubmit=async e=>{e.preventDefault();const name=$('pName').value.trim();if(products.some(p=>p.name.toLowerCase()===name.toLowerCase())){alert('Nama produk sudah ada.');return}const {data,error}=await db.from('products').insert({user_id:currentUser.id,name,modal_price:+$('pCost').value,sale_price:+$('pPrice').value}).select().single();if(error){alert('Gagal menyimpan produk: '+error.message);return}products.push({id:data.id,name,cost:Number(data.modal_price),price:Number(data.sale_price)});e.target.reset();await renderAll();alert('Produk berhasil ditambahkan ke database online.')};
+$('restockForm').onsubmit=async e=>{e.preventDefault();const p=products.find(x=>x.id===$('restockProduct').value),q=+$('restockQty').value,date=$('restockDate').value;if(!p||q<1||!date)return;const {data,error}=await db.from('stock_entries').insert({user_id:currentUser.id,product_id:p.id,quantity:q,unit_cost:p.cost,entry_date:date}).select().single();if(error){alert('Gagal mencatat barang masuk: '+error.message);return}restocks.unshift({id:data.id,productId:p.id,qty:q,date,cost:p.cost});e.target.reset();$('restockDate').value=today();await renderAll();alert('Barang masuk tersimpan online.')};
+function updateSalePreview(){const q=+$('saleQty').value||0,c=+$('saleCost').value||0,p=+$('salePrice').value||0;$('saleTotal').textContent=rupiah(q*p);$('saleProfit').textContent=rupiah(q*(p-c))}
+$('saleProduct').onchange=()=>{const p=products.find(x=>x.id===$('saleProduct').value);if(p){$('saleCost').value=p.cost;$('salePrice').value=p.price;updateSalePreview()}};['saleQty','saleCost','salePrice'].forEach(id=>$(id).addEventListener('input',updateSalePreview));
+$('saleForm').onsubmit=async e=>{e.preventDefault();const p=products.find(x=>x.id===$('saleProduct').value),q=+$('saleQty').value;if(!p||q<1)return;await loadData();const available=stockOf(p.id);if(q>available){alert('Stok tidak mencukupi. Stok tersedia: '+available+' pcs.');await renderAll();return}const cost=+$('saleCost').value,price=+$('salePrice').value,date=$('saleDate').value||today();const {data,error}=await db.from('sales').insert({user_id:currentUser.id,product_id:p.id,quantity:q,channel:$('saleChannel').value,unit_cost:cost,unit_price:price,sale_date:date}).select().single();if(error){alert('Gagal menyimpan penjualan: '+error.message);return}sales.unshift({id:data.id,productId:p.id,name:p.name,qty:q,channel:data.channel,cost,price,date});e.target.reset();$('saleDate').value=today();await renderAll();alert('Penjualan tersimpan online. Stok otomatis dihitung dari barang masuk dikurangi penjualan.');go('history')};
+function empty(t){return `<div class="empty">${t}</div>`}
+async function renderAll(){const sold=sales.reduce((s,x)=>s+x.qty,0),inQty=restocks.reduce((s,x)=>s+x.qty,0),stock=products.reduce((s,p)=>s+stockOf(p.id),0),omzet=sales.reduce((s,x)=>s+x.qty*x.price,0),capital=sales.reduce((s,x)=>s+x.qty*x.cost,0),profit=omzet-capital;$('statProducts').textContent=products.length;$('statStock').textContent=stock+' pcs';$('statIn').textContent=inQty+' pcs';$('statSold').textContent=sold+' pcs';$('shopeeQty').textContent=sales.filter(x=>x.channel==='Shopee').reduce((s,x)=>s+x.qty,0)+' pcs';$('codQty').textContent=sales.filter(x=>x.channel==='COD').reduce((s,x)=>s+x.qty,0)+' pcs';$('totalOmzet').textContent=rupiah(omzet);$('totalCapital').textContent=rupiah(capital);$('totalProfit').textContent=rupiah(profit);
+const opts=products.map(p=>`<option value="${p.id}">${esc(p.name)} — stok ${stockOf(p.id)}</option>`).join('');$('restockProduct').innerHTML=opts||'<option value="">Tambahkan produk dulu</option>';$('saleProduct').innerHTML=products.filter(p=>stockOf(p.id)>0).map(p=>`<option value="${p.id}">${esc(p.name)} — stok ${stockOf(p.id)}</option>`).join('')||'<option value="">Belum ada stok tersedia</option>';$('saleProduct').dispatchEvent(new Event('change'));
+$('productTable').innerHTML=products.length?`<div class="table-wrap"><table><thead><tr><th>Produk</th><th>Modal</th><th>Harga jual</th><th class="num">Stok</th><th></th></tr></thead><tbody>${products.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${rupiah(p.cost)}</td><td>${rupiah(p.price)}</td><td class="num">${stockOf(p.id)}</td><td><button class="small danger" onclick="deleteProduct('${p.id}')">Hapus</button></td></tr>`).join('')}</tbody></table></div>`:empty('Belum ada produk. Tambahkan produk terlebih dahulu.');
+$('restockTable').innerHTML=restocks.length?`<div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Produk</th><th>Jumlah masuk</th></tr></thead><tbody>${restocks.map(r=>`<tr><td>${r.date}</td><td>${esc(products.find(p=>p.id===r.productId)?.name||'Produk')}</td><td>${r.qty} pcs</td></tr>`).join('')}</tbody></table></div>`:empty('Belum ada catatan barang masuk.');
+$('recentSales').innerHTML=sales.length?`<div class="table-wrap"><table><thead><tr><th>Produk</th><th>Jumlah</th><th>Metode</th><th class="num">Omzet</th></tr></thead><tbody>${sales.slice(0,5).map(s=>`<tr><td>${esc(s.name)}</td><td>${s.qty} pcs</td><td><span class="pill ${s.channel==='COD'?'cod':''}">${s.channel}</span></td><td class="num">${rupiah(s.qty*s.price)}</td></tr>`).join('')}</tbody></table></div>`:empty('Belum ada penjualan.');renderHistory();renderMonthly()}
+function renderHistory(){const ch=$('filterChannel').value,dt=$('filterDate').value;const rows=sales.filter(s=>(!ch||s.channel===ch)&&(!dt||s.date===dt));const om=rows.reduce((a,s)=>a+s.qty*s.price,0),pr=rows.reduce((a,s)=>a+s.qty*(s.price-s.cost),0);$('historyTable').innerHTML=rows.length?`<p class="tiny">Omzet: <b>${rupiah(om)}</b> &nbsp;•&nbsp; Keuntungan: <b class="green">${rupiah(pr)}</b></p><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Produk</th><th>Jumlah</th><th>Metode</th><th>Modal/pcs</th><th>Jual/pcs</th><th>Omzet</th><th>Keuntungan</th></tr></thead><tbody>${rows.map(s=>`<tr><td>${s.date}</td><td><b>${esc(s.name)}</b></td><td>${s.qty}</td><td><span class="pill ${s.channel==='COD'?'cod':''}">${s.channel}</span></td><td>${rupiah(s.cost)}</td><td>${rupiah(s.price)}</td><td>${rupiah(s.qty*s.price)}</td><td class="green"><b>${rupiah(s.qty*(s.price-s.cost))}</b></td></tr>`).join('')}</tbody></table></div>`:empty('Belum ada transaksi yang cocok dengan filter.')}
+function renderMonthly(){const month=$('monthFilter').value||today().slice(0,7),rows=sales.filter(s=>(s.date||'').slice(0,7)===month),qty=rows.reduce((a,s)=>a+s.qty,0),om=rows.reduce((a,s)=>a+s.qty*s.price,0),cap=rows.reduce((a,s)=>a+s.qty*s.cost,0),profit=om-cap;$('monthSold').textContent=qty+' pcs';$('monthOmzet').textContent=rupiah(om);$('monthCapital').textContent=rupiah(cap);$('monthProfit').textContent=rupiah(profit);for(const ch of ['Shopee','COD']){const list=rows.filter(s=>s.channel===ch),q=list.reduce((a,s)=>a+s.qty,0),v=list.reduce((a,s)=>a+s.qty*s.price,0);$(ch==='Shopee'?'monthShopee':'monthCod').textContent=q+' pcs · '+rupiah(v)}const byProduct={};rows.forEach(s=>{byProduct[s.name]=(byProduct[s.name]||0)+s.qty});const pr=Object.entries(byProduct).sort((a,b)=>b[1]-a[1]);$('monthProducts').innerHTML=pr.length?`<div class="table-wrap"><table><thead><tr><th>Produk</th><th>Terjual</th></tr></thead><tbody>${pr.map(([n,q])=>`<tr><td>${esc(n)}</td><td>${q} pcs</td></tr>`).join('')}</tbody></table></div>`:empty('Belum ada produk terjual bulan ini.');$('monthTable').innerHTML=rows.length?`<div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Produk</th><th>Jumlah</th><th>Metode</th><th>Modal/pcs</th><th>Jual/pcs</th><th>Omzet</th><th>Untung</th></tr></thead><tbody>${rows.map(s=>`<tr><td>${s.date}</td><td><b>${esc(s.name)}</b></td><td>${s.qty}</td><td>${s.channel}</td><td>${rupiah(s.cost)}</td><td>${rupiah(s.price)}</td><td>${rupiah(s.qty*s.price)}</td><td class="green"><b>${rupiah(s.qty*(s.price-s.cost))}</b></td></tr>`).join('')}</tbody></table></div>`:empty('Belum ada transaksi pada bulan yang dipilih.')}
+$('monthFilter').value=today().slice(0,7);$('monthFilter').onchange=renderMonthly;$('filterChannel').onchange=renderHistory;$('filterDate').onchange=renderHistory;
+function csvDownload(rows,name){const csv=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(';')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download=name;a.click();URL.revokeObjectURL(a.href)}
+const csvRows=rows=>[['Tanggal','Produk','Jumlah','Metode','Modal per pcs','Harga jual per pcs','Omzet','Keuntungan'],...rows.map(s=>[s.date,s.name,s.qty,s.channel,s.cost,s.price,s.qty*s.price,s.qty*(s.price-s.cost)])];$('exportMonthBtn').onclick=()=>{const m=$('monthFilter').value||today().slice(0,7);csvDownload(csvRows(sales.filter(s=>(s.date||'').slice(0,7)===m)),'rekap-penjualan-'+m+'.csv')};$('exportBtn').onclick=()=>csvDownload(csvRows(sales),'riwayat-penjualan-tirsworld.csv');
+window.deleteProduct=async id=>{const p=products.find(x=>x.id===id);if(!p)return;if(restocks.some(x=>x.productId===id)||sales.some(x=>x.productId===id)){alert('Produk sudah memiliki riwayat stok atau penjualan, jadi tidak bisa dihapus agar riwayat tetap aman.');return}if(confirm('Hapus produk '+p.name+'?')){const {error}=await db.from('products').delete().eq('id',id).eq('user_id',currentUser.id);if(error){alert('Gagal menghapus: '+error.message);return}products=products.filter(x=>x.id!==id);await renderAll()}};
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('saleDate').value=today();$('restockDate').value=today();
+db.auth.getSession().then(async({data,error})=>{if(error){authCheck();return}if(data.session){currentUser=data.session.user;try{await loadData();await openApp()}catch(e){authCheck();msg('Database belum siap: '+e.message)}}else authCheck()});
+</script>
+</body></html>
