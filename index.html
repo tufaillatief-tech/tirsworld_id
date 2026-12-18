@@ -302,6 +302,61 @@ $('monthFilter').value=today().slice(0,7);$('monthFilter').onchange=renderMonthl
 function csvDownload(rows,name){const csv=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(';')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download=name;a.click();URL.revokeObjectURL(a.href)}
 const csvRows=rows=>[['Tanggal','Produk','Jumlah','Metode','Modal per pcs','Harga jual per pcs','Omzet','Keuntungan'],...rows.map(s=>[s.date,s.name,s.qty,s.channel,s.cost,s.price,s.qty*s.price,s.qty*(s.price-s.cost)])];$('exportMonthBtn').onclick=()=>{const m=$('monthFilter').value||today().slice(0,7);csvDownload(csvRows(sales.filter(s=>(s.date||'').slice(0,7)===m)),'rekap-penjualan-'+m+'.csv')};$('exportBtn').onclick=()=>csvDownload(csvRows(sales),'riwayat-penjualan-tirsworld.csv');
 window.deleteProduct=async id=>{const p=products.find(x=>x.id===id);if(!p)return;if(restocks.some(x=>x.productId===id)||sales.some(x=>x.productId===id)){alert('Produk sudah memiliki riwayat stok atau penjualan, jadi tidak bisa dihapus agar riwayat tetap aman.');return}if(confirm('Hapus produk '+p.name+'?')){const {error}=await db.from('products').delete().eq('id',id).eq('user_id',currentUser.id);if(error){alert('Gagal menghapus: '+error.message);return}products=products.filter(x=>x.id!==id);await renderAll()}};
+ 
+async function exportMonthlyPDF(){
+  const month=$('monthFilter').value||today().slice(0,7);
+  const rows=sales.filter(s=>(s.date||'').slice(0,7)===month);
+  const {data:expenses,error}=await db.from('operational_expenses')
+    .select('*')
+    .eq('user_id',currentUser.id)
+    .gte('expense_date',month+'-01')
+    .lt('expense_date',month.slice(0,4)+'-'+String(Number(month.slice(5,7))===12?1:Number(month.slice(5,7))+1).padStart(2,'0')+'-01');
+
+  if(error){alert('Gagal mengambil pengeluaran: '+error.message);return;}
+
+  const qty=rows.reduce((a,s)=>a+Number(s.qty||0),0);
+  const omzet=rows.reduce((a,s)=>a+Number(s.qty||0)*Number(s.price||0),0);
+  const modal=rows.reduce((a,s)=>a+Number(s.qty||0)*Number(s.cost||0),0);
+  const biaya=expenses.reduce((a,e)=>a+Number(e.amount||0),0);
+  const laba=omzet-modal-biaya;
+
+  const detail=rows.map(s=>`<tr><td>${esc(s.date)}</td><td>${esc(s.name)}</td><td>${s.qty}</td><td>${esc(s.channel)}</td><td>${rupiah(s.qty*s.price)}</td></tr>`).join('');
+  const biayaDetail=expenses.map(e=>`<tr><td>${esc(e.expense_date)}</td><td>${esc(e.category)}</td><td>${esc(e.description)}</td><td>${rupiah(e.amount)}</td></tr>`).join('');
+
+  const w=window.open('','_blank');
+  if(!w){alert('Izinkan pop-up browser untuk mencetak PDF.');return;}
+
+  w.document.write(`<html><head><title>Laporan TIRSWORLD_ID ${month}</title><style>
+  body{font-family:Arial;padding:25px;color:#222}
+  h1{text-align:center}h2{margin-top:25px}
+  table{width:100%;border-collapse:collapse;margin-top:12px}
+  th,td{border:1px solid #ccc;padding:8px;text-align:left;font-size:12px}
+  th{background:#eee}.summary{line-height:2}
+  @media print{button{display:none}}
+  </style></head><body>
+  <h1>TIRSWORLD_ID</h1>
+  <p style="text-align:center">LAPORAN KEUANGAN BULAN ${month}</p>
+  <h2>Ringkasan Keuangan</h2>
+  <div class="summary">
+  Barang terjual: ${qty} pcs<br>
+  Omzet: ${rupiah(omzet)}<br>
+  Modal barang terjual: ${rupiah(modal)}<br>
+  Total pengeluaran: ${rupiah(biaya)}<br>
+  Estimasi laba setelah pengeluaran: <b>${rupiah(laba)}</b>
+  </div>
+  <h2>Rincian Penjualan</h2>
+  <table><tr><th>Tanggal</th><th>Produk</th><th>Jumlah</th><th>Metode</th><th>Omzet</th></tr>
+  ${detail||'<tr><td colspan="5">Belum ada penjualan</td></tr>'}</table>
+  <h2>Rincian Pengeluaran</h2>
+  <table><tr><th>Tanggal</th><th>Kategori</th><th>Keterangan</th><th>Nominal</th></tr>
+  ${biayaDetail||'<tr><td colspan="4">Belum ada pengeluaran</td></tr>'}</table>
+  <p style="margin-top:35px">Laporan dibuat otomatis oleh sistem TIRSWORLD_ID.</p>
+  <button onclick="window.print()">Cetak / Simpan PDF</button>
+  </body></html>`);
+  w.document.close();
+}
+$('exportMonthBtn').addEventListener('click',exportMonthlyPDF);
+
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 $('saleDate').value=today();$('restockDate').value=today();
 db.auth.getSession().then(async({data,error})=>{if(error){authCheck();return}if(data.session){currentUser=data.session.user;try{await loadData();await openApp()}catch(e){authCheck();msg('Database belum siap: '+e.message)}}else authCheck()});
