@@ -97,6 +97,46 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
    <div class="card"><div class="row"><div><label>Filter metode</label><select id="filterChannel"><option value="">Semua metode</option><option>Shopee</option><option>COD</option></select></div><div><label>Filter tanggal</label><input id="filterDate" type="date"></div></div><div id="historyTable" style="margin-top:15px"></div></div>
   </section>
   <div class="notice">Data TIRSWORLD_ID tersimpan di database online Supabase dan mengikuti akun admin yang sedang masuk. Gunakan tombol Keluar jika memakai perangkat bersama.</div>
+  <section id="expensePage" class="hidden">
+  <div class="pagehead">
+    <div>
+      <h2>Pengeluaran</h2>
+      <p>Catat dan pantau pengeluaran TIRSWORLD_ID.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Tambah Pengeluaran</h3>
+
+    <form id="expenseForm">
+      <label>Tanggal</label>
+      <input id="expenseDate" type="date" required>
+
+      <label>Kategori</label>
+      <select id="expenseCategory" required>
+        <option value="">Pilih kategori</option>
+        <option>Stok Produk</option>
+        <option>Operasional</option>
+        <option>Packaging</option>
+        <option>Promosi</option>
+        <option>Lainnya</option>
+      </select>
+
+      <label>Keterangan</label>
+      <input id="expenseDescription" required>
+
+      <label>Jumlah Pengeluaran (Rp)</label>
+      <input id="expenseAmount" type="number" required>
+
+      <button type="submit">Simpan Pengeluaran</button>
+    </form>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h3>Riwayat Pengeluaran</h3>
+    <div id="expenseTable"></div>
+  </div>
+  </section>
  </main>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
