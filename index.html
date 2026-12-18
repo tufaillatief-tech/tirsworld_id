@@ -85,6 +85,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
     <div class="card stat"><small>Total omzet</small><strong id="monthOmzet">Rp0</strong></div>
     <div class="card stat"><small>Total modal</small><strong id="monthCapital">Rp0</strong></div>
     <div class="card stat"><small>Keuntungan</small><strong id="monthProfit" class="green">Rp0</strong></div>
+    <div class="card stat"><small>Total pengeluaran</small><strong id="monthExpense">Rp0</strong></div>
    </div></div>
    <div class="two" style="margin-top:14px">
     <div class="card"><h3>Penjualan berdasarkan metode</h3><div class="split" style="margin:14px 0"><span>🛒 Shopee</span><b id="monthShopee">0 pcs · Rp0</b></div><div class="split"><span>🚚 COD</span><b id="monthCod">0 pcs · Rp0</b></div></div>
@@ -266,6 +267,7 @@ $('monthSold').textContent=qty+' pcs';
 $('monthOmzet').textContent=rupiah(om);
 $('monthCapital').textContent=rupiah(cap);
 $('monthProfit').textContent=rupiah(profit);
+ $('monthExpense').textContent=rupiah(totalExpense);
 
 for(const ch of ['Shopee','COD']){
 const list=rows.filter(s=>s.channel===ch);
