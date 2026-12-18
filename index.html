@@ -305,14 +305,22 @@ window.deleteProduct=async id=>{const p=products.find(x=>x.id===id);if(!p)return
  
 async function exportMonthlyPDF(){
   const month=$('monthFilter').value||today().slice(0,7);
-  const rows=sales.filter(s=>(s.date||'').slice(0,7)===month);
-  const {data:expenses,error}=await db.from('operational_expenses')
-    .select('*')
-    .eq('user_id',currentUser.id)
-    .gte('expense_date',month+'-01')
-    .lt('expense_date',month.slice(0,4)+'-'+String(Number(month.slice(5,7))===12?1:Number(month.slice(5,7))+1).padStart(2,'0')+'-01');
+  
+const rows=sales.filter(s=>(s.date||'').slice(0,7)===month);
 
-  if(error){alert('Gagal mengambil pengeluaran: '+error.message);return;}
+const [year,monthNum]=month.split('-').map(Number);
+const nextMonth=monthNum===12
+  ? `${year+1}-01-01`
+  : `${year}-${String(monthNum+1).padStart(2,'0')}-01`;
+
+const {data:expenses,error}=await db.from('operational_expenses')
+  .select('*')
+  .eq('user_id',currentUser.id)
+  .gte('expense_date',month+'-01')
+  .lt('expense_date',nextMonth);
+
+if(error){alert('Gagal mengambil pengeluaran: '+error.message);return;}
+
 
   const qty=rows.reduce((a,s)=>a+Number(s.qty||0),0);
   const omzet=rows.reduce((a,s)=>a+Number(s.qty||0)*Number(s.price||0),0);
