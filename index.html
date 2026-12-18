@@ -343,7 +343,7 @@ if(error){alert('Gagal mengambil pengeluaran: '+error.message);return;}
   @media print{button{display:none}}
   </style></head><body>
   <h1>TIRSWORLD_ID</h1>
-  <p style="text-align:center">LAPORAN KEUANGAN BULAN ${month}</p>
+  <p style="text-align:center">LAPORAN KEUANGAN BULAN ${new Date(month+'-01T00:00:00').toLocaleDateString('id-ID',{month:'long',year:'numeric'})}</p>
   <h2>Ringkasan Keuangan</h2>
   <div class="summary">
   Barang terjual: ${qty} pcs<br>
