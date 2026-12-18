@@ -335,13 +335,29 @@ if(error){alert('Gagal mengambil pengeluaran: '+error.message);return;}
   if(!w){alert('Izinkan pop-up browser untuk mencetak PDF.');return;}
 
   w.document.write(`<html><head><title>Laporan TIRSWORLD_ID ${month}</title><style>
-  body{font-family:Arial;padding:25px;color:#222}
+  .watermark{
+position:fixed;
+top:30%;
+left:15%;
+width:70%;
+height:40%;
+background:url('https://raw.githubusercontent.com/tufaillatief-tech/tirsworld_id/main/logo-tirsworld.png') center center/contain no-repeat;
+opacity:0.12;
+filter:blur(2px);
+z-index:0;
+pointer-events:none;
+}
+body>*:not(.watermark){
+position:relative;
+z-index:1;
+}
   h1{text-align:center}h2{margin-top:25px}
   table{width:100%;border-collapse:collapse;margin-top:12px}
   th,td{border:1px solid #ccc;padding:8px;text-align:left;font-size:12px}
   th{background:#eee}.summary{line-height:2}
   @media print{button{display:none}}
   </style></head><body>
+  <div class="watermark"></div>
   <h1>TIRSWORLD_ID</h1>
   <p style="text-align:center">LAPORAN KEUANGAN BULAN ${new Date(month+'-01T00:00:00').toLocaleDateString('id-ID',{month:'long',year:'numeric'})}</p>
   <h2>Ringkasan Keuangan</h2>
