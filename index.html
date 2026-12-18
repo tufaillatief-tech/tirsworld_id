@@ -221,7 +221,58 @@ $('productTable').innerHTML=products.length?`<div class="table-wrap"><table><the
 $('restockTable').innerHTML=restocks.length?`<div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Produk</th><th>Jumlah masuk</th></tr></thead><tbody>${restocks.map(r=>`<tr><td>${r.date}</td><td>${esc(products.find(p=>p.id===r.productId)?.name||'Produk')}</td><td>${r.qty} pcs</td></tr>`).join('')}</tbody></table></div>`:empty('Belum ada catatan barang masuk.');
 $('recentSales').innerHTML=sales.length?`<div class="table-wrap"><table><thead><tr><th>Produk</th><th>Jumlah</th><th>Metode</th><th class="num">Omzet</th></tr></thead><tbody>${sales.slice(0,5).map(s=>`<tr><td>${esc(s.name)}</td><td>${s.qty} pcs</td><td><span class="pill ${s.channel==='COD'?'cod':''}">${s.channel}</span></td><td class="num">${rupiah(s.qty*s.price)}</td></tr>`).join('')}</tbody></table></div>`:empty('Belum ada penjualan.');renderHistory();renderMonthly()}
 function renderHistory(){const ch=$('filterChannel').value,dt=$('filterDate').value;const rows=sales.filter(s=>(!ch||s.channel===ch)&&(!dt||s.date===dt));const om=rows.reduce((a,s)=>a+s.qty*s.price,0),pr=rows.reduce((a,s)=>a+s.qty*(s.price-s.cost),0);$('historyTable').innerHTML=rows.length?`<p class="tiny">Omzet: <b>${rupiah(om)}</b> &nbsp;•&nbsp; Keuntungan: <b class="green">${rupiah(pr)}</b></p><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Produk</th><th>Jumlah</th><th>Metode</th><th>Modal/pcs</th><th>Jual/pcs</th><th>Omzet</th><th>Keuntungan</th></tr></thead><tbody>${rows.map(s=>`<tr><td>${s.date}</td><td><b>${esc(s.name)}</b></td><td>${s.qty}</td><td><span class="pill ${s.channel==='COD'?'cod':''}">${s.channel}</span></td><td>${rupiah(s.cost)}</td><td>${rupiah(s.price)}</td><td>${rupiah(s.qty*s.price)}</td><td class="green"><b>${rupiah(s.qty*(s.price-s.cost))}</b></td></tr>`).join('')}</tbody></table></div>`:empty('Belum ada transaksi yang cocok dengan filter.')}
-function renderMonthly(){const month=$('monthFilter').value||today().slice(0,7),rows=sales.filter(s=>(s.date||'').slice(0,7)===month),qty=rows.reduce((a,s)=>a+s.qty,0),om=rows.reduce((a,s)=>a+s.qty*s.price,0),cap=rows.reduce((a,s)=>a+s.qty*s.cost,0),profit=om-cap;$('monthSold').textContent=qty+' pcs';$('monthOmzet').textContent=rupiah(om);$('monthCapital').textContent=rupiah(cap);$('monthProfit').textContent=rupiah(profit);for(const ch of ['Shopee','COD']){const list=rows.filter(s=>s.channel===ch),q=list.reduce((a,s)=>a+s.qty,0),v=list.reduce((a,s)=>a+s.qty*s.price,0);$(ch==='Shopee'?'monthShopee':'monthCod').textContent=q+' pcs · '+rupiah(v)}const byProduct={};rows.forEach(s=>{byProduct[s.name]=(byProduct[s.name]||0)+s.qty});const pr=Object.entries(byProduct).sort((a,b)=>b[1]-a[1]);$('monthProducts').innerHTML=pr.length?`<div class="table-wrap"><table><thead><tr><th>Produk</th><th>Terjual</th></tr></thead><tbody>${pr.map(([n,q])=>`<tr><td>${esc(n)}</td><td>${q} pcs</td></tr>`).join('')}</tbody></table></div>`:empty('Belum ada produk terjual bulan ini.');$('monthTable').innerHTML=rows.length?`<div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Produk</th><th>Jumlah</th><th>Metode</th><th>Modal/pcs</th><th>Jual/pcs</th><th>Omzet</th><th>Untung</th></tr></thead><tbody>${rows.map(s=>`<tr><td>${s.date}</td><td><b>${esc(s.name)}</b></td><td>${s.qty}</td><td>${s.channel}</td><td>${rupiah(s.cost)}</td><td>${rupiah(s.price)}</td><td>${rupiah(s.qty*s.price)}</td><td class="green"><b>${rupiah(s.qty*(s.price-s.cost))}</b></td></tr>`).join('')}</tbody></table></div>`:empty('Belum ada transaksi pada bulan yang dipilih.')}
+
+async function renderMonthly(){
+const month=$('monthFilter').value||today().slice(0,7);
+const rows=sales.filter(s=>(s.date||'').slice(0,7)===month);
+
+const {data:expenses,error}=await db.from('operational_expenses')
+.select('*')
+.eq('user_id',currentUser.id)
+.gte('expense_date',month+'-01')
+.lt('expense_date',month+'-32');
+
+if(error)return alert('Gagal mengambil pengeluaran: '+error.message);
+
+const qty=rows.reduce((a,s)=>a+s.qty,0);
+const om=rows.reduce((a,s)=>a+s.qty*s.price,0);
+const cap=rows.reduce((a,s)=>a+s.qty*s.cost,0);
+const totalExpense=expenses.reduce((a,e)=>a+Number(e.amount),0);
+const profit=om-cap-totalExpense;
+
+$('monthSold').textContent=qty+' pcs';
+$('monthOmzet').textContent=rupiah(om);
+$('monthCapital').textContent=rupiah(cap);
+$('monthProfit').textContent=rupiah(profit);
+
+for(const ch of ['Shopee','COD']){
+const list=rows.filter(s=>s.channel===ch);
+const q=list.reduce((a,s)=>a+s.qty,0);
+const v=list.reduce((a,s)=>a+s.qty*s.price,0);
+$(ch==='Shopee'?'monthShopee':'monthCod').textContent=q+' pcs · '+rupiah(v);
+}
+
+const byProduct={};
+rows.forEach(s=>{byProduct[s.name]=(byProduct[s.name]||0)+s.qty});
+const pr=Object.entries(byProduct).sort((a,b)=>b[1]-a[1]);
+
+$('monthProducts').innerHTML=pr.length?
+`<div class="table-wrap"><table><thead><tr><th>Produk</th><th>Terjual</th></tr></thead><tbody>${pr.map(([n,q])=>`<tr><td>${esc(n)}</td><td>${q} pcs</td></tr>`).join('')}</tbody></table></div>`:
+empty('Belum ada produk terjual bulan ini.');
+
+$('monthTable').innerHTML=rows.length?
+`<div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Produk</th><th>Jumlah</th><th>Metode</th><th>Modal/pcs</th><th>Jual/pcs</th><th>Omzet</th><th>Untung</th></tr></thead><tbody>${rows.map(s=>`<tr><td>${s.date}</td><td><b>${esc(s.name)}</b></td><td>${s.qty}</td><td>${s.channel}</td><td>${rupiah(s.cost)}</td><td>${rupiah(s.price)}</td><td>${rupiah(s.qty*s.price)}</td><td class="green"><b>${rupiah(s.qty*(s.price-s.cost))}</b></td></tr>`).join('')}</tbody></table></div>`:
+empty('Belum ada transaksi pada bulan yang dipilih.');
+
+$('monthTable').innerHTML+=`<p>Total pengeluaran: <b>${rupiah(totalExpense)}</b></p>`;
+
+}
+
+$('monthFilter').value=today().slice(0,7);
+$('monthFilter').onchange=renderMonthly;
+$('filterChannel').onchange=renderHistory;
+$('filterDate').onchange=renderHistory;
+
 $('monthFilter').value=today().slice(0,7);$('monthFilter').onchange=renderMonthly;$('filterChannel').onchange=renderHistory;$('filterDate').onchange=renderHistory;
 function csvDownload(rows,name){const csv=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(';')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download=name;a.click();URL.revokeObjectURL(a.href)}
 const csvRows=rows=>[['Tanggal','Produk','Jumlah','Metode','Modal per pcs','Harga jual per pcs','Omzet','Keuntungan'],...rows.map(s=>[s.date,s.name,s.qty,s.channel,s.cost,s.price,s.qty*s.price,s.qty*(s.price-s.cost)])];$('exportMonthBtn').onclick=()=>{const m=$('monthFilter').value||today().slice(0,7);csvDownload(csvRows(sales.filter(s=>(s.date||'').slice(0,7)===m)),'rekap-penjualan-'+m+'.csv')};$('exportBtn').onclick=()=>csvDownload(csvRows(sales),'riwayat-penjualan-tirsworld.csv');
