@@ -244,13 +244,15 @@ function renderHistory(){const ch=$('filterChannel').value,dt=$('filterDate').va
 
 async function renderMonthly(){
 const month=$('monthFilter').value||today().slice(0,7);
+ const [year,monthNum]=month.split('-').map(Number);
+const nextMonth=monthNum===12?`${year+1}-01-01`:`${year}-${String(monthNum+1).padStart(2,'0')}-01`;
 const rows=sales.filter(s=>(s.date||'').slice(0,7)===month);
 
 const {data:expenses,error}=await db.from('operational_expenses')
 .select('*')
 .eq('user_id',currentUser.id)
 .gte('expense_date',month+'-01')
-.lt('expense_date',month+'-32');
+.lt('expense_date',nextMonth);
 
 if(error)return alert('Gagal mengambil pengeluaran: '+error.message);
 
