@@ -135,6 +135,45 @@ $('restockForm').onsubmit=async e=>{e.preventDefault();const p=products.find(x=>
 function updateSalePreview(){const q=+$('saleQty').value||0,c=+$('saleCost').value||0,p=+$('salePrice').value||0;$('saleTotal').textContent=rupiah(q*p);$('saleProfit').textContent=rupiah(q*(p-c))}
 $('saleProduct').onchange=()=>{const p=products.find(x=>x.id===$('saleProduct').value);if(p){$('saleCost').value=p.cost;$('salePrice').value=p.price;updateSalePreview()}};['saleQty','saleCost','salePrice'].forEach(id=>$(id).addEventListener('input',updateSalePreview));
 $('saleForm').onsubmit=async e=>{e.preventDefault();const p=products.find(x=>x.id===$('saleProduct').value),q=+$('saleQty').value;if(!p||q<1)return;await loadData();const available=stockOf(p.id);if(q>available){alert('Stok tidak mencukupi. Stok tersedia: '+available+' pcs.');await renderAll();return}const cost=+$('saleCost').value,price=+$('salePrice').value,date=$('saleDate').value||today();const {data,error}=await db.from('sales').insert({user_id:currentUser.id,product_id:p.id,quantity:q,channel:$('saleChannel').value,unit_cost:cost,unit_price:price,sale_date:date}).select().single();if(error){alert('Gagal menyimpan penjualan: '+error.message);return}sales.unshift({id:data.id,productId:p.id,name:p.name,qty:q,channel:data.channel,cost,price,date});e.target.reset();$('saleDate').value=today();await renderAll();alert('Penjualan tersimpan online. Stok otomatis dihitung dari barang masuk dikurangi penjualan.');go('history')};
+ 
+$('expenseForm').onsubmit=async e=>{
+e.preventDefault();
+if(!currentUser)return alert('Silakan login terlebih dahulu');
+
+const {error}=await db.from('operational_expenses').insert({
+user_id:currentUser.id,
+expense_date:$('expenseDate').value,
+category:$('expenseCategory').value,
+description:$('expenseDescription').value,
+amount:Number($('expenseAmount').value)
+});
+
+if(error)return alert('Gagal menyimpan: '+error.message);
+
+alert('Pengeluaran berhasil disimpan!');
+e.target.reset();
+
+const {data,error:readError}=await db.from('operational_expenses')
+.select('*')
+.eq('user_id',currentUser.id)
+.order('expense_date',{ascending:false});
+
+if(readError)return alert(readError.message);
+
+$('expenseTable').innerHTML=data.length?`
+<div class="table-wrap">
+<table>
+<thead><tr><th>Tanggal</th><th>Kategori</th><th>Keterangan</th><th>Nominal</th></tr></thead>
+<tbody>${data.map(x=>`<tr>
+<td>${esc(x.expense_date)}</td>
+<td>${esc(x.category)}</td>
+<td>${esc(x.description)}</td>
+<td>${rupiah(x.amount)}</td>
+</tr>`).join('')}</tbody>
+</table>
+</div>`:empty('Belum ada pengeluaran');
+};
+
 function empty(t){return `<div class="empty">${t}</div>`}
 async function renderAll(){const sold=sales.reduce((s,x)=>s+x.qty,0),inQty=restocks.reduce((s,x)=>s+x.qty,0),stock=products.reduce((s,p)=>s+stockOf(p.id),0),omzet=sales.reduce((s,x)=>s+x.qty*x.price,0),capital=sales.reduce((s,x)=>s+x.qty*x.cost,0),profit=omzet-capital;$('statProducts').textContent=products.length;$('statStock').textContent=stock+' pcs';$('statIn').textContent=inQty+' pcs';$('statSold').textContent=sold+' pcs';$('shopeeQty').textContent=sales.filter(x=>x.channel==='Shopee').reduce((s,x)=>s+x.qty,0)+' pcs';$('codQty').textContent=sales.filter(x=>x.channel==='COD').reduce((s,x)=>s+x.qty,0)+' pcs';$('totalOmzet').textContent=rupiah(omzet);$('totalCapital').textContent=rupiah(capital);$('totalProfit').textContent=rupiah(profit);
 const opts=products.map(p=>`<option value="${p.id}">${esc(p.name)} — stok ${stockOf(p.id)}</option>`).join('');$('restockProduct').innerHTML=opts||'<option value="">Tambahkan produk dulu</option>';$('saleProduct').innerHTML=products.filter(p=>stockOf(p.id)>0).map(p=>`<option value="${p.id}">${esc(p.name)} — stok ${stockOf(p.id)}</option>`).join('')||'<option value="">Belum ada stok tersedia</option>';$('saleProduct').dispatchEvent(new Event('change'));
