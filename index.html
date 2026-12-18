@@ -152,7 +152,7 @@ let busy=false;
 function msg(t){$('authError').textContent=t}
 function authCheck(){ $('authTitle').textContent='Login admin';$('authDesc').textContent='Masuk menggunakan email dan password akun TIRSWORLD_ID.';$('auth').classList.remove('hidden');$('app').classList.add('hidden');msg(''); }
 $('authForm').addEventListener('submit',async e=>{e.preventDefault();if(busy)return;busy=true;$('authButton').disabled=true;msg('Sedang masuk...');try{const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;currentUser=data.user;await loadData();openApp()}catch(err){msg('Gagal masuk: '+(err.message||'Periksa email dan password.'))}finally{busy=false;$('authButton').disabled=false}});
-async function openApp(){$('auth').classList.add('hidden');$('app').classList.remove('hidden');await renderAll()}
+async function openApp(){$('auth').classList.add('hidden');$('app').classList.remove('hidden');await renderAll();await loadExpenses()}
 $('logoutBtn').onclick=async()=>{await db.auth.signOut();currentUser=null;products=[];sales=[];restocks=[];authCheck()};
 $('changePassBtn').onclick=async()=>{const n=prompt('Masukkan password baru (minimal 6 karakter):');if(!n||n.length<6){alert('Password minimal 6 karakter.');return}const c=prompt('Ulangi password baru:');if(n!==c){alert('Konfirmasi password tidak sama.');return}const {error}=await db.auth.updateUser({password:n});if(error)alert('Gagal mengganti password: '+error.message);else alert('Password berhasil diperbarui.')};
 async function loadData(){
@@ -213,6 +213,26 @@ $('expenseTable').innerHTML=data.length?`
 </table>
 </div>`:empty('Belum ada pengeluaran');
 };
+
+async function loadExpenses(){
+const {data,error}=await db.from('operational_expenses')
+.select('*')
+.eq('user_id',currentUser.id)
+.order('expense_date',{ascending:false});
+
+if(error)return alert('Gagal memuat pengeluaran: '+error.message);
+
+$('expenseTable').innerHTML=data.length?
+`<div class="table-wrap"><table>
+<thead><tr><th>Tanggal</th><th>Kategori</th><th>Keterangan</th><th>Nominal</th></tr></thead>
+<tbody>${data.map(x=>`<tr>
+<td>${esc(x.expense_date)}</td>
+<td>${esc(x.category)}</td>
+<td>${esc(x.description)}</td>
+<td>${rupiah(x.amount)}</td>
+</tr>`).join('')}</tbody></table></div>`:
+empty('Belum ada pengeluaran');
+}
 
 function empty(t){return `<div class="empty">${t}</div>`}
 async function renderAll(){const sold=sales.reduce((s,x)=>s+x.qty,0),inQty=restocks.reduce((s,x)=>s+x.qty,0),stock=products.reduce((s,p)=>s+stockOf(p.id),0),omzet=sales.reduce((s,x)=>s+x.qty*x.price,0),capital=sales.reduce((s,x)=>s+x.qty*x.cost,0),profit=omzet-capital;$('statProducts').textContent=products.length;$('statStock').textContent=stock+' pcs';$('statIn').textContent=inQty+' pcs';$('statSold').textContent=sold+' pcs';$('shopeeQty').textContent=sales.filter(x=>x.channel==='Shopee').reduce((s,x)=>s+x.qty,0)+' pcs';$('codQty').textContent=sales.filter(x=>x.channel==='COD').reduce((s,x)=>s+x.qty,0)+' pcs';$('totalOmzet').textContent=rupiah(omzet);$('totalCapital').textContent=rupiah(capital);$('totalProfit').textContent=rupiah(profit);
