@@ -260,7 +260,7 @@ if(error)return alert('Gagal mengambil pengeluaran: '+error.message);
 const qty=rows.reduce((a,s)=>a+s.qty,0);
 const om=rows.reduce((a,s)=>a+s.qty*s.price,0);
 const cap=rows.reduce((a,s)=>a+s.qty*s.cost,0);
-const totalExpense=expenses.filter(e=>e.category!=='Stok Produk').reduce((a,e)=>a+Number(e.amount),0);
+const totalExpense=expenses.filter(e=>!String(e.category||'').toLowerCase().includes('stok')).reduce((a,e)=>a+Number(e.amount),0);
 const totalAllExpense=expenses.reduce((a,e)=>a+Number(e.amount),0);
 const profit=om-cap-totalExpense;
 
