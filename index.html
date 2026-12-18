@@ -91,7 +91,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
     <div class="card"><h3>Penjualan berdasarkan metode</h3><div class="split" style="margin:14px 0"><span>🛒 Shopee</span><b id="monthShopee">0 pcs · Rp0</b></div><div class="split"><span>🚚 COD</span><b id="monthCod">0 pcs · Rp0</b></div></div>
     <div class="card"><h3>Produk terjual bulan ini</h3><div id="monthProducts"></div></div>
    </div>
-   <div class="card" style="margin-top:14px"><div class="split"><h3 style="margin:0">Rincian transaksi</h3><button class="small secondary" id="exportMonthBtn">Ekspor bulan ini</button></div><div id="monthTable" style="margin-top:12px"></div></div>
+   <div class="card" style="margin-top:14px"><div class="split"><h3 style="margin:0">Rincian transaksi</h3><button class="small secondary" id="exportMonthBtn">Ekspor bulan ini</button><button class="small secondary" id="exportPdfBtn">Ekspor PDF</button></div><div id="monthTable" style="margin-top:12px"></div></div>
   </section>
   <section id="historyPage" class="hidden">
    <div class="pagehead"><div><h2>Riwayat Penjualan</h2><p>Rincian transaksi, omzet, dan keuntungan.</p></div><button class="small secondary" id="exportBtn">Ekspor CSV</button></div>
@@ -355,7 +355,7 @@ async function exportMonthlyPDF(){
   </body></html>`);
   w.document.close();
 }
-$('exportMonthBtn').addEventListener('click',exportMonthlyPDF);
+$('exportPdfBtn').addEventListener('click',exportMonthlyPDF);
 
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 $('saleDate').value=today();$('restockDate').value=today();
