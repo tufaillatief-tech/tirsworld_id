@@ -355,7 +355,17 @@ z-index:1;
   table{width:100%;border-collapse:collapse;margin-top:12px}
   th,td{border:1px solid #ccc;padding:8px;text-align:left;font-size:12px}
   th{background:#eee}.summary{line-height:2}
-  @media print{button{display:none}}
+  @media print{
+button{display:none}
+.watermark{
+display:block!important;
+position:fixed!important;
+opacity:0.18!important;
+filter:none!important;
+-webkit-print-color-adjust:exact;
+print-color-adjust:exact;
+}
+}
   </style></head><body>
   <img class="watermark" src="https://raw.githubusercontent.com/tufaillatief-tech/tirsworld_id/main/logo-tirsworld.png">
   <h1>TIRSWORLD_ID</h1>
